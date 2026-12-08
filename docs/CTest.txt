@@ -1,0 +1,98 @@
+Test project Radio86RK release build (Linux x86-64)
+      Start 36: 8080EXM.COM
+      Start  1: media-setup
+      Start 35: CPUTEST.COM
+      Start 26: stable-display
+ 1/36 Test #26: stable-display ...................   Passed    0.10 sec
+      Start 25: cassette
+ 2/36 Test #35: CPUTEST.COM ......................   Passed    0.20 sec
+      Start 22: keys-XONIX.GAM
+ 3/36 Test #25: cassette .........................   Passed    0.12 sec
+      Start 21: keys-DIVERSE.GAM
+ 4/36 Test #22: keys-XONIX.GAM ...................   Passed    0.09 sec
+      Start 23: monitor16
+ 5/36 Test #21: keys-DIVERSE.GAM .................   Passed    0.07 sec
+      Start 27: KLAD.RK
+ 6/36 Test #23: monitor16 ........................   Passed    0.02 sec
+      Start 24: monitor32
+ 7/36 Test #27: KLAD.RK ..........................   Passed    0.03 sec
+      Start 30: DIVERSE.GAM
+ 8/36 Test #24: monitor32 ........................   Passed    0.02 sec
+      Start 20: keys-KLAD.RK
+ 9/36 Test #30: DIVERSE.GAM ......................   Passed    0.02 sec
+      Start 31: PITON.GAM
+10/36 Test #20: keys-KLAD.RK .....................   Passed    0.03 sec
+      Start 32: E_STAKAN.RKR
+11/36 Test #31: PITON.GAM ........................   Passed    0.02 sec
+      Start 29: TETRIS.GAM
+12/36 Test #32: E_STAKAN.RKR .....................   Passed    0.03 sec
+      Start 28: XONIX.GAM
+13/36 Test #29: TETRIS.GAM .......................   Passed    0.02 sec
+      Start 18: keys-monitor16
+14/36 Test #18: keys-monitor16 ...................   Passed    0.01 sec
+      Start 19: keys-monitor32
+15/36 Test #28: XONIX.GAM ........................   Passed    0.02 sec
+      Start 16: keys-profiles
+16/36 Test #19: keys-monitor32 ...................   Passed    0.01 sec
+      Start 10: snapshot
+17/36 Test #16: keys-profiles ....................   Passed    0.00 sec
+      Start 12: assembler
+18/36 Test #10: snapshot .........................   Passed    0.01 sec
+      Start  3: bus
+19/36 Test #12: assembler ........................   Passed    0.00 sec
+      Start 34: TST8080.COM
+20/36 Test  #3: bus ..............................   Passed    0.00 sec
+      Start  9: formats
+21/36 Test #34: TST8080.COM ......................   Passed    0.00 sec
+      Start  8: video
+22/36 Test  #9: formats ..........................   Passed    0.00 sec
+      Start 33: 8080PRE.COM
+23/36 Test  #8: video ............................   Passed    0.00 sec
+      Start  2: cpu
+24/36 Test #33: 8080PRE.COM ......................   Passed    0.00 sec
+      Start 15: keys-layouts
+25/36 Test  #2: cpu ..............................   Passed    0.00 sec
+      Start 14: keys-ownership
+26/36 Test #15: keys-layouts .....................   Passed    0.00 sec
+      Start 17: keys-direct
+27/36 Test #14: keys-ownership ...................   Passed    0.00 sec
+      Start  5: i8257
+28/36 Test #17: keys-direct ......................   Passed    0.00 sec
+      Start  4: i8255
+29/36 Test  #5: i8257 ............................   Passed    0.00 sec
+      Start  6: i8275
+30/36 Test  #4: i8255 ............................   Passed    0.00 sec
+      Start 11: debug
+31/36 Test  #6: i8275 ............................   Passed    0.00 sec
+      Start 13: keys-contacts
+32/36 Test #11: debug ............................   Passed    0.00 sec
+      Start  7: keyboard
+33/36 Test #13: keys-contacts ....................   Passed    0.00 sec
+34/36 Test  #7: keyboard .........................   Passed    0.00 sec
+35/36 Test  #1: media-setup ......................   Passed    1.98 sec
+36/36 Test #36: 8080EXM.COM ......................   Passed   11.82 sec
+
+100% tests passed out of 36
+
+Label Time Summary:
+component      =   0.05 sec*proc (16 tests)
+diagnostics    =  12.03 sec*proc (4 tests)
+integration    =   0.61 sec*proc (15 tests)
+keyboard       =   0.22 sec*proc (10 tests)
+setup          =   1.98 sec*proc (1 test)
+
+Total Test time (real) =  11.83 sec
+
+Keyboard scenarios with AddressSanitizer and UndefinedBehaviorSanitizer, leak detection disabled
+contacts PASS
+ownership PASS
+layouts PASS
+profiles PASS
+direct PASS
+monitor16 PASS
+monitor32 PASS
+KLAD.RK PASS
+DIVERSE.GAM PASS
+XONIX.GAM PASS
+
+Windows desktop test: cross-built, not executed on this host.

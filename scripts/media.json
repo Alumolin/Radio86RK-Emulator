@@ -1,0 +1,80 @@
+[
+  {
+    "path": "rom/mon32.bin",
+    "bytes": 2048,
+    "sha256": "b52bc01ce40fc03e4c6e2369b74e30ef9e9cebc6db73c03988d76587af3eb946",
+    "url": "https://raw.githubusercontent.com/begoon/rk86-monitor/3b2789682db7be8de74b8b48e9a6daada22d2fbb/original/mon32.bin"
+  },
+  {
+    "path": "rom/mon16.bin",
+    "bytes": 2048,
+    "sha256": "85c1ca998c4a9fcd75c50cc485a5862fa8ba07c6e05a8b49bca923a7eed4bd67",
+    "url": "https://raw.githubusercontent.com/begoon/rk86-js/868b3cf66ee55abe507dc1cf65a27727748f705e/docs/files/mon16.bin"
+  },
+  {
+    "path": "rom/font.bin",
+    "bytes": 2048,
+    "sha256": "b50c51eacbf87d12c86945a78030982d144bb7f387db46ce65d8653bb55f177f",
+    "url": "https://raw.githubusercontent.com/skiselev/radio-86rk/c5e9cb7950deacb87d65b59b0dfdf96159d4b98c/Software/radio-86rk-font.bin"
+  },
+  {
+    "path": "games/KLAD.RK",
+    "bytes": 13144,
+    "sha256": "7cbaecf722c73ce50922f175988b056f706518bfce4cba8a9f5b2a52dc934314",
+    "url": "https://raw.githubusercontent.com/begoon/klad/ed007fd8e56f3f0af57c3349934ed5309ae28248/tape/KLAD.RK"
+  },
+  {
+    "path": "games/XONIX.GAM",
+    "bytes": 2826,
+    "sha256": "5dd9708f9107d3fc4a9914fff1b1c131ee3b89badb67ac2b7e472cfdecc02096",
+    "url": "https://raw.githubusercontent.com/begoon/rk86-js/868b3cf66ee55abe507dc1cf65a27727748f705e/docs/files/XONIX1.GAM"
+  },
+  {
+    "path": "games/TETRIS.GAM",
+    "bytes": 1642,
+    "sha256": "f2be292b5e29db503b8ab5ac7726e49d431fd7fd04774eb7ecae4aa129592249",
+    "url": "https://raw.githubusercontent.com/skiselev/radio-86rk/c5e9cb7950deacb87d65b59b0dfdf96159d4b98c/Software/src/TETR1.GAM"
+  },
+  {
+    "path": "games/PITON.GAM",
+    "bytes": 520,
+    "sha256": "049e4cfa3a3e8f5e8cdaa7ff61a7db811c1c85921d74cdc256e10620bc30356c",
+    "url": "https://raw.githubusercontent.com/begoon/rk86-js/868b3cf66ee55abe507dc1cf65a27727748f705e/docs/files/PITON.GAM"
+  },
+  {
+    "path": "games/DIVERSE.GAM",
+    "bytes": 5914,
+    "sha256": "6c2152e695f69cec234f1cf8243ce8bfd4f92700890b29af31cccec0b80edf36",
+    "url": "https://raw.githubusercontent.com/begoon/rk86-js/868b3cf66ee55abe507dc1cf65a27727748f705e/docs/files/DIVERSE.GAM"
+  },
+  {
+    "path": "games/E_STAKAN.RKR",
+    "bytes": 1546,
+    "sha256": "9c40410ac1fac063910aeab6072be205364e2768b4d1ec281346ca053f982281",
+    "url": "https://raw.githubusercontent.com/begoon/rk86-js/868b3cf66ee55abe507dc1cf65a27727748f705e/docs/files/E_STAKAN.RKR"
+  },
+  {
+    "path": "diagnostics/TST8080.COM",
+    "bytes": 1536,
+    "sha256": "9561c6fb6c99efe3de00eb77e4044fd102151058b39ac2d7bce10483838a08e7",
+    "url": "https://raw.githubusercontent.com/superzazu/8080/274ffd700b81baabea99b0963bc1260b67132185/cpu_tests/TST8080.COM"
+  },
+  {
+    "path": "diagnostics/8080PRE.COM",
+    "bytes": 1024,
+    "sha256": "18eb3c79cba42c0718f160be6a1853cb64cdce7aa47d65780189a57bdd98c4e0",
+    "url": "https://raw.githubusercontent.com/superzazu/8080/274ffd700b81baabea99b0963bc1260b67132185/cpu_tests/8080PRE.COM"
+  },
+  {
+    "path": "diagnostics/CPUTEST.COM",
+    "bytes": 19200,
+    "sha256": "e61a9a75348c774486c2207080ea4effbf6c2367fdace31b0731081a4144030b",
+    "url": "https://raw.githubusercontent.com/superzazu/8080/274ffd700b81baabea99b0963bc1260b67132185/cpu_tests/CPUTEST.COM"
+  },
+  {
+    "path": "diagnostics/8080EXM.COM",
+    "bytes": 4608,
+    "sha256": "6e3286e11bb1a8f47b8ee1280b4a067be813193363e3223c99b0d21912f44aeb",
+    "url": "https://raw.githubusercontent.com/superzazu/8080/274ffd700b81baabea99b0963bc1260b67132185/cpu_tests/8080EXM.COM"
+  }
+]

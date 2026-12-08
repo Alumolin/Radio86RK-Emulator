@@ -1,0 +1,12 @@
+/build*/
+/out/
+/rom/
+/games/
+/settings.ini
+*.rks
+*.exe
+*.obj
+*.pdb
+/diagnostics/
+
+/keyboard.profiles
