@@ -28,6 +28,6 @@ The manifest records the commit and SHA-256 of each optional external file. A re
 
 ## Windows build
 
-The downloadable PE binaries were compiled with MinGW-w64 and GCC, including the statically linked C++ runtime. The package notices below include the GCC Runtime Library Exception and component-specific copyright notices. The Visual Studio build uses the toolchain installed on the builder's computer.
+The 0.9.0 PE binaries were compiled with MinGW-w64 and GCC, including the statically linked C++ runtime. The package notices below include the GCC Runtime Library Exception and component-specific copyright notices. The Visual Studio build uses the toolchain installed on the builder's computer.
 
 [GCC runtime notices](docs/licenses/GCC-runtime.txt) · [GPL version 3](docs/licenses/GPL-3.txt) · [MinGW-w64 notices](docs/licenses/mingw-w64.txt)

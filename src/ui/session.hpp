@@ -9,6 +9,7 @@
 namespace host {
 namespace kb { void installed(); }
 inline std::unique_ptr<Machine> computer;
+inline bool layoutRus(){return computer && computer->keyboardLayoutRus();}
 inline Debugger debug;
 inline HWND debugWindow=nullptr,asmWindow=nullptr;
 inline Display display;
@@ -94,9 +95,9 @@ inline void importROM(HWND owner) {
     if(ext(path)==L".exe") {importLegacy(path);return;}
     auto mon=readFile(path,2048);
     if(mon.size()!=2048) throw std::runtime_error("Expected a 2 KiB monitor ROM");
-    bool small=crc32(mon)==0xfd8a4cafu;
-    unsigned kib=small?16:crc32(mon)==0xbf1ceea5u?32:ramKB;
-    if(!small && crc32(mon)!=0xbf1ceea5u) {
+    const auto checksum=crc32(mon);
+    unsigned kib=checksum==0xfd8a4cafu?16:checksum==0xbf1ceea5u?32:ramKB;
+    if(checksum!=0xfd8a4cafu && checksum!=0xbf1ceea5u) {
         Fields size{tr(L"Конфигурация ПЗУ",L"ROM configuration"),tr(L"ОЗУ в КБ (16 или 32)",L"RAM in KiB (16 or 32)"),L"",std::to_wstring(kib),L""};
         if(!ask(owner,size)) return;
         if(size.a!=L"16" && size.a!=L"32") throw std::runtime_error("Expected 16 or 32 KiB");

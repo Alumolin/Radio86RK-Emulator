@@ -1,4 +1,4 @@
-# Radio86RK Emulator 0.9.0
+# Radio86RK Emulator 0.9.1
 
 A portable C++20 hardware emulator of the Soviet Radio-86RK computer for Windows 11 x64. Its 8080-compatible CPU executes the original monitor ROM and game binaries. The CPU, address decoder, 8255, 8257, 8275, keyboard and cassette signal are independent of Win32.
 
@@ -12,9 +12,9 @@ The GIFs use the same 32 KB machine, character ROM and video renderer as the Win
 - [Entering a machine-code program](docs/previews/monitor-program.gif) — type the eight bytes of `PRINT-A` with `M`, check them with `D` and execute them with `G1000`.
 - [Klad gameplay](docs/previews/klad-gameplay.gif) — start the original game, cross the lower platform and climb two ladders.
 
-## Upgrading from 0.8.0
+## Upgrading from 0.9.0 or 0.8.0
 
-Close the previous instance and put the versioned 0.9.0 EXE beside it. Both releases can use the prepared `rom` and `games` folders. To keep separate settings, extract the new ZIP into its own folder and copy those folders and `settings.ini` across. Explicit 0.8 key assignments are migrated into a separate keyboard profile.
+Close the previous instance and put the versioned 0.9.1 EXE beside it. Both releases can use the prepared `rom` and `games` folders. To keep separate settings, extract the new ZIP into its own folder and copy those folders and any existing `settings.ini` and `keyboard.profiles` across. Explicit 0.8 key assignments are migrated into a separate keyboard profile.
 
 ## Run on Windows
 
@@ -41,4 +41,4 @@ The executable operates offline. For an offline first start choose **Файл �
 
 The source archive contains the CMake project, full emulator code and tests. Install the Visual Studio 2022 C++ desktop workload, Windows SDK and CMake 3.21 or later. Run `scripts\Build-x64.cmd` from the extracted source directory. The resulting application is `build\Release\Radio86RK.exe`. Place the `rom` and `games` directories alongside it or run `Prepare-Media.cmd -Destination "%CD%\build\Release"` in cmd.exe. Run `Test-Chips.cmd` in the **portable** release for 11 independent tests without a compiler or ROMs.
 
-All 36 portable tests passed, including direct guest keyboard polling, calls to both original Monitor ROMs, Klad movement, Diversant difficulty selection and Xonix's Z start prompt. The ZIP also contains `Test-Keyboard.cmd` and a Windows-only desktop test. Actual display, input-language switching and multi-monitor behavior on Windows 11 await a desktop run. [Test report](docs/Testing.md) · [Change log](CHANGELOG.md) · [Technical references](THIRD_PARTY_NOTICES.md)
+The suite covers direct guest keyboard polling, the two original Monitor ROMs, Klad movement, Diversant difficulty selection and Xonix’s start prompt. The Windows desktop tests exercise Caps Lock and compare the drawn alphabet indicators at two points in the ROM scan. They also resize the keyboard window and check the visible keys and tooltip positions without pressing a key. Run them from the portable ZIP with `Test-Keyboard.cmd`. [Test report](docs/Testing.md) · [Change log](CHANGELOG.md) · [Technical references](THIRD_PARTY_NOTICES.md)

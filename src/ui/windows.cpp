@@ -233,7 +233,7 @@ void action(int id) {
     case CpuHelp:{std::string text;for(int i=0;i<256;++i)text+=hex(i,2)+"   "+decode(byte(i),0x34,0x12).text+"\r\n";
         showText(window,L"Intel 8080 / КР580ВМ80А",wide(text));break;}
     case Map:showText(window,tr(L"Карта памяти",L"Memory map"),L"0000–3FFF   RAM 16 KB\r\n4000–7FFF   RAM +16 KB (32 KB)\r\n8000–9FFF   8255: keyboard / cassette\r\nA000–BFFF   8255: expansion\r\nC000–DFFF   8275 CRT controller\r\nE000–FFFF   DMA registers (write)\r\nF800–FFFF   MONITOR ROM (read), mirror F000–F7FF");break;
-    case About:showText(window,L"Radio86RK Emulator 0.9.0",tr(L"Самодельный компьютер «Радио-86РК», журнал «Радио», 1986. Модели КР580ВМ80А, ВВ55, ВТ57 и ВГ75 выполнены на C++20.\r\n\r\n«Диверсант» — Юрий Михайловский, Харьков, 1989.\r\n\r\nАрхивы и документация: rk86.ru/catalog, rk86.ru/monitor, проект Сергея Киселёва skiselev/radio-86rk, Emu80, руководства Intel. Полные ссылки в THIRD_PARTY_NOTICES.md.",
+    case About:showText(window,L"Radio86RK Emulator 0.9.1",tr(L"Самодельный компьютер «Радио-86РК», журнал «Радио», 1986. Модели КР580ВМ80А, ВВ55, ВТ57 и ВГ75 выполнены на C++20.\r\n\r\n«Диверсант» — Юрий Михайловский, Харьков, 1989.\r\n\r\nАрхивы и документация: rk86.ru/catalog, rk86.ru/monitor, проект Сергея Киселёва skiselev/radio-86rk, Emu80, руководства Intel. Полные ссылки в THIRD_PARTY_NOTICES.md.",
           L"Radio-86RK, Radio magazine, 1986. Independent C++20 models of the 8080, 8255, 8257 and 8275.\r\n\r\nDiversant: Yuri Mikhailovsky, Kharkiv, 1989.\r\n\r\nReferences: rk86.ru/catalog, rk86.ru/monitor, skiselev/radio-86rk, Emu80 and Intel manuals. See THIRD_PARTY_NOTICES.md."));break;
     }
     if(id==Import || id==FirstRun || id==Small || id==Large || (id>=Slow && id<=Max) ||

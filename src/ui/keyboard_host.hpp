@@ -19,8 +19,6 @@ inline std::array<ULONGLONG,67> released{};
 struct Last {unsigned scan=0,vk=0;int key=-1;bool down=false,mouse=false;};
 inline Last last,lastPhysical;
 inline std::wstring configError;
-inline bool rus(){return computer && computer->bus.rusLamp();}
-inline bool layoutRus(){return computer && computer->keyboardLayoutRus();}
 inline const Profile& profile(){return profiles.current();}
 inline void clearInput(){shortcutHeld=0;if(computer)router.clear(computer->bus.keyboard);released={};}
 inline void installed() {

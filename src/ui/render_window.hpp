@@ -81,8 +81,7 @@ inline void paint(HWND w) {
     part(L"КР580ВМ80А",105);
     const wchar_t* speeds[]={L"0,44 MHz",L"1,78 MHz",L"3,56 MHz",L"7,11 MHz",L"MAX"};
     part(speeds[speed],100);part(L"RAM: "+std::to_wstring(ramKB)+L" KB",110);
-    bool rus=computer && computer->bus.rusLamp();
-    part(rus?L"РУС":L"LAT",52);
+    part(layoutRus()?L"РУС":L"LAT",52);
     auto state=!computer?L"OFF":debug.paused?L"PAUSE":computer->cpu.halted?L"HALT":L"RUN";
     part(std::wstring(state)+L"  ●",86,computer && !debug.paused && !computer->cpu.halted?RGB(138,244,156):RGB(224,195,116));
     if(computer) {

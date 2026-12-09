@@ -1,4 +1,5 @@
 #include "ui/keyboard_menu.hpp"
+#include <shellapi.h>
 #include <iostream>
 
 namespace host {LRESULT CALLBACK wndProc(HWND,UINT,WPARAM,LPARAM);}
@@ -15,7 +16,59 @@ std::wstring tip(HWND w,int index) {
     NMTTDISPINFOW t{};t.hdr.hwndFrom=kb::hint;t.hdr.idFrom=index+1;t.hdr.code=TTN_GETDISPINFOW;
     SendMessageW(w,WM_NOTIFY,0,LPARAM(&t));return t.lpszText?t.lpszText:L"";
 }
-void run() {
+void resizeBoard(HWND board,int index) {
+    const auto& cap=rk::keys::caps()[index];
+    for(SIZE size: {SIZE{948,418}, SIZE{710,418}, SIZE{948,418}, SIZE{948,308}, SIZE{948,418}}) {
+        SendMessageW(board,WM_ENTERSIZEMOVE,0,0);
+        require(SetWindowPos(board,HWND_TOP,10,10,size.cx,size.cy,SWP_NOACTIVATE),"resize keyboard");
+        SendMessageW(board,WM_EXITSIZEMOVE,0,0);
+        RECT client{};GetClientRect(board,&client);
+        require(kb::boardBuffer.w==client.right && kb::boardBuffer.h==client.bottom,
+                "last resize frame was not painted on mouse release");
+        RECT key=kb::capRect(board,cap);
+        POINT center{(key.left+key.right)/2,(key.top+key.bottom)/2};
+        require(kb::hit(board,center)==index,"key hit target after resize");
+        TOOLINFOW tool{sizeof(tool)};tool.hwnd=board;tool.uId=index+1;
+        require(SendMessageW(kb::hint,TTM_GETTOOLINFOW,0,LPARAM(&tool)) && EqualRect(&tool.rect,&key),
+                "tooltip bounds after resize");
+        HDC visible=GetDC(board);
+        COLORREF color=GetPixel(visible,key.left+6,key.top+5);
+        ReleaseDC(board,visible);
+        require(color==RGB(43,48,51),"visible keycap did not move on resize");
+    }
+}
+void checkAlphabet(HWND board,const fs::path& media) {
+    for(int kib: {16,32}) {
+        auto machine=std::make_unique<Machine>(loadFirmware(media/"rom",kib),kib);
+        machine->boot();install(std::move(machine));debug.paused=true;
+        auto sample=[&](bool russian,word pc){
+            for(int i=0;i<20000 && computer->cpu.pc!=pc;++i)computer->step();
+            require(computer->cpu.pc==pc,"Monitor did not reach requested scan phase");
+            require(computer->bus.rusLamp()==(russian && pc==0xfe8e),"unexpected PC3 signal");
+            RedrawWindow(board,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW);
+            RedrawWindow(window,nullptr,nullptr,RDW_INVALIDATE|RDW_UPDATENOW);
+            COLORREF led=GetPixel(kb::boardBuffer.dc,kb::px(board,128),kb::px(board,23));
+            require(led==(russian?RGB(105,238,142):RGB(59,70,64)),"keyboard LED follows a scan pulse");
+            std::vector<COLORREF> label;
+            for(int y=back.h-dpi(32);y<back.h-dpi(3);++y)
+                for(int x=dpi(315)+dpi(12);x<dpi(367);++x)label.push_back(GetPixel(back.dc,x,y));
+            return label;
+        };
+        auto toggle=[&](){
+            sendKey(board,VK_CAPITAL,0x3a,true);computer->run(100000);
+            sendKey(board,VK_CAPITAL,0x3a,false);computer->run(100000);
+        };
+        auto latin=sample(false,0xfe84);
+        require(sample(false,0xfe8e)==latin,"LAT status changed within a scan");
+        toggle();
+        auto russian=sample(true,0xfe8e);
+        require(russian!=latin,"status bar did not switch alphabet");
+        require(sample(true,0xfe84)==russian,"RUS status changed within a scan");
+        toggle();
+        require(sample(false,0xfe8e)==latin,"second Caps Lock did not restore LAT");
+    }
+}
+void run(const fs::path& media) {
     instance=GetModuleHandleW(nullptr);
     INITCOMMONCONTROLSEX init{sizeof(init),ICC_WIN95_CLASSES};InitCommonControlsEx(&init);
     kb::registerClass(L"Radio86RK.KbdTest",wndProc);
@@ -25,8 +78,10 @@ void run() {
     install(std::make_unique<Machine>(Firmware{}));debug.paused=true;
     kb::showBoard(true);HWND board=kb::board;
     require(board && IsWindowVisible(board) && GetMenu(board),"modeless keyboard");
+    if(!media.empty()){checkAlphabet(board,media);return;}
     const auto& caps=rk::keys::caps();auto it=std::find_if(caps.begin(),caps.end(),[](auto cap){return cap.key==53;});
-    int index=int(it-caps.begin());RECT key=kb::capRect(board,*it);
+    int index=int(it-caps.begin());resizeBoard(board,index);
+    RECT key=kb::capRect(board,*it);
     auto pt=MAKELPARAM((key.left+key.right)/2,(key.top+key.bottom)/2);
     auto& k=computer->bus.keyboard;
     require(kb::hit(board,{short(LOWORD(pt)),short(HIWORD(pt))})==index,"onscreen hit test");
@@ -71,12 +126,18 @@ void run() {
 }
 int main() {
     using namespace host;
+    int argc=0;auto argv=CommandLineToArgvW(GetCommandLineW(),&argc);
+    if(!argv)return 1;
+    fs::path media=argc>1?fs::path(argv[1]):fs::path{};
+    LocalFree(argv);
+    if(!media.empty() && (!fs::exists(media/"rom/mon16.bin") || !fs::exists(media/"rom/mon32.bin") ||
+                         !fs::exists(media/"rom/font.bin"))){std::cout<<"External media not installed\n";return 77;}
     wchar_t dir[MAX_PATH]{},file[MAX_PATH]{};
     if(!GetTempPathW(MAX_PATH,dir) || !GetTempFileNameW(dir,L"RK9",0,file))return 1;
     if(!DeleteFileW(file) || !CreateDirectoryW(file,nullptr))return 1;
     home=file;
     int result=0;
-    try{run();std::cout<<"Win32 keyboard windows PASS\n";}
+    try{run(media);std::cout<<"Win32 keyboard windows PASS\n";}
     catch(const std::exception& e){std::cerr<<e.what()<<"\n";result=1;}
     if(window)DestroyWindow(window);
     std::error_code ec;fs::remove_all(home,ec);return result;

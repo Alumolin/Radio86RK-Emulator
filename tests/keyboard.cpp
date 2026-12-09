@@ -136,6 +136,9 @@ void exportReference() {
 }
 void directProgram() {
     Machine m(Firmware{});auto& b=m.bus;Router r;Profiles ps;
+    b.write(0x8003,0x8a);m.cpu.pc=0xfe84;
+    b.write(0x8003,7);check(m.keyboardLayoutRus(),"alternate ROM can select RUS via PC3");
+    b.write(0x8003,6);check(!m.keyboardLayoutRus(),"alternate ROM can select LAT via PC3");
     b.memory.shadow=false;
     // The guest enables mode 0, drives PA6 low, samples PB and PC, and saves both bytes.
     m.load(0,Bytes{0x3e,0x8a,0x32,3,0x80,0x3e,0xbf,0x32,0,0x80,0x3a,1,0x80,0x32,0,0x20,
@@ -165,17 +168,25 @@ byte callScan(Machine& m) {
 void monitorInput(const fs::path& path,int kib) {
     Machine m(loadFirmware(path/"rom",kib),kib);m.boot();Router r;Profiles ps;
     check(m.knownGetc && m.knownLampScan,"stock firmware signature");
+    auto checkScans=[&](bool russian){
+        bool blanked=false,restored=false;
+        for(int i=0;i<20000;++i){
+            m.step();
+            check(m.keyboardLayoutRus()==russian,"alphabet changed during idle Monitor polling");
+            if(m.cpu.pc==0xfe84 && !m.bus.rusLamp())blanked=true;
+            if(m.cpu.pc==0xfe8e && m.bus.rusLamp()==russian)restored=true;
+        }
+        check(blanked && restored,"both phases of a real Monitor keyboard scan");
+    };
+    checkScans(false);
     // Exercise the complete prompt / GETC / keyboard / display path before using F81B as a probe.
     tap(m,r,ps.items[2],0x16);m.run(clockHz/8);
     check(m.lastMonitorKey==0x55 && screen(m).find("-->U")!=std::string::npos,"physical U through original GETC");
     tap(m,r,ps.current(),0x3a);m.run(clockHz/8);
-    check(m.keyboardLayoutRus(),"alphabet changed after Caps Lock release");
-    bool low=false,high=false;
-    for(int i=0;i<20000;++i){m.step();low|=!m.bus.rusLamp();high|=m.bus.rusLamp();check(m.keyboardLayoutRus(),"unstable text layout during ROM scan");}
-    check(low&&high,"real PC3 scanner pulses");
+    checkScans(true);
     r.pointer(m.bus.keyboard,53,true);m.run(110000);r.pointer(m.bus.keyboard,53,false);m.run(100000);
     check(m.lastMonitorKey==0x75,"mouse Cyrillic U through original GETC");
-    tap(m,r,ps.current(),0x3a);m.run(clockHz/8);check(!m.keyboardLayoutRus(),"return to LAT");
+    tap(m,r,ps.current(),0x3a);m.run(clockHz/8);checkScans(false);
     constexpr byte special[]={0x0c,0x1f,0x1b,0,1,2,3,4,0x09,0x0a,0x0d,0x7f,0x08,0x19,0x18,0x1a};
     for(int id=0;id<64;++id) {
         r.pointer(m.bus.keyboard,id,true);

@@ -1,5 +1,11 @@
 # Change log
 
+## 0.9.1 · Индикация алфавита и размер окна клавиатуры
+
+- Строка состояния и виртуальная клавиатура показывают выбранный алфавит во время сканирования матрицы штатным «МОНИТОРом». В диагностике можно наблюдать отдельные импульсы PC3.
+- Клавиши и области всплывающих подсказок следуют за размером окна. При отпускании границы виден готовый кадр.
+- Добавлены проверки индикаторов на оригинальных ПЗУ 16 и 32 Кбайт и изменения ширины и высоты окна Win32 без ввода с клавиатуры.
+
 ## 0.9.0 · RK keyboard and input profiles
 
 - Implemented a modeless keyboard using the 1986 front-panel layout, including the auxiliary key block and parallel space switches. Added current PC bindings, tooltips, optional afterglow, one-click modifier latches and an independent guarded reset control.

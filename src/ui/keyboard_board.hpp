@@ -40,7 +40,7 @@ inline void centered(HDC dc,RECT r,const std::wstring& text,COLORREF c,HFONT fon
 inline void boardDraw(HWND w,HDC dc,RECT r) {
     fill(dc,r,RGB(28,32,33));
     HFONT ui=font(px(w,14)),activity=font(px(w,15));
-    auto orig=SelectObject(dc,ui);bool lit=rus();
+    auto orig=SelectObject(dc,ui);const bool russian=layoutRus();
     auto led=[&](int x,bool on,const wchar_t* caption){
         RECT box{px(w,x),px(w,17),px(w,x+12),px(w,29)};
         HBRUSH b=CreateSolidBrush(on?RGB(105,238,142):RGB(59,70,64));auto prior=SelectObject(dc,b);
@@ -48,12 +48,12 @@ inline void boardDraw(HWND w,HDC dc,RECT r) {
         box.left+=px(w,17);box.right=box.left+px(w,78);box.top=px(w,6);box.bottom=px(w,41);
         label(dc,box,caption,RGB(216,225,219));
     };
-    led(16,bool(computer),tr(L"ПИТАНИЕ",L"POWER"));led(122,lit,lit?L"РУС":L"LAT");
+    led(16,bool(computer),tr(L"ПИТАНИЕ",L"POWER"));led(122,russian,russian?L"РУС":L"LAT");
     RECT profileRect{px(w,204),px(w,5),r.right-px(w,125),px(w,41)};
     label(dc,profileRect,wide(profile().name),RGB(146,209,166));
     auto first=capRect(w,caps().front());int h=first.bottom-first.top;
     HFONT big=font(std::clamp(h*34/100,px(w,11),px(w,28)));
-    HFONT small=font(std::clamp(h*22/100,px(w,9),px(w,16)));
+    HFONT bindingFont=font(std::clamp(h*22/100,px(w,9),px(w,16)));
     auto oldBrush=SelectObject(dc,GetStockObject(DC_BRUSH)),oldPen=SelectObject(dc,GetStockObject(DC_PEN));
     for(int i=0;i<=int(caps().size());++i){
         int id=capId(i);RECT key=id==reset?resetRect(w):capRect(w,caps()[i]);
@@ -65,15 +65,15 @@ inline void boardDraw(HWND w,HDC dc,RECT r) {
         RoundRect(dc,key.left,key.top,key.right,key.bottom,px(w,7),px(w,7));
         auto text=id==63?L"␣":name(id);RECT main=key;std::wstring pc;
         if(legends && id!=reset){
-            pc=bindings(profile(),layoutRus(),id,0,1);if(pc.empty())pc=L"—";main.bottom-=h*35/100;
+            pc=bindings(profile(),russian,id,0,1);if(pc.empty())pc=L"—";main.bottom-=h*35/100;
         }
         centered(dc,main,text,on?RGB(243,255,244):RGB(230,235,231),id==reset?ui:big);
-        if(!pc.empty()){key.top=main.bottom-px(w,1);centered(dc,key,pc,on?RGB(205,247,207):RGB(181,189,190),small);}
+        if(!pc.empty()){key.top=main.bottom-px(w,1);centered(dc,key,pc,on?RGB(205,247,207):RGB(181,189,190),bindingFont);}
     }
     RECT bottom{px(w,15),r.bottom-px(w,32),r.right-px(w,12),r.bottom-px(w,4)};
     SelectObject(dc,activity);label(dc,bottom,stateLine(),RGB(192,205,199));
     SelectObject(dc,oldBrush);SelectObject(dc,oldPen);SelectObject(dc,orig);
-    for(auto f:{ui,activity,big,small})DeleteObject(f);
+    for(auto f:{ui,activity,big,bindingFont})DeleteObject(f);
 }
 inline void diagDraw(HWND w,HDC dc,RECT r) {
     fill(dc,r,RGB(29,33,34));HFONT ui=font(px(w,15),L"Consolas");auto old=SelectObject(dc,ui);
@@ -85,7 +85,8 @@ inline void diagDraw(HWND w,HDC dc,RECT r) {
     if(computer) {
         auto& b=computer->bus;
         row(L"PA "+hexCode(b.port(0))+L"   PB "+hexCode(b.port(1))+L"   PC "+hexCode(b.port(2))+
-            L"   ВВ55 "+hexCode(b.ppi.control)+(rus()?L"   РУС":L"   LAT"));
+            L"   ВВ55 "+hexCode(b.ppi.control)+L"   PC3="+std::to_wstring(b.rusLamp())+
+            (layoutRus()?L"   РУС":L"   LAT"));
         if(last.key>=0 && last.key<67)row(name(last.key)+(b.keyboard.pressed(last.key)?tr(L" · контакт замкнут",L" · contact closed"):tr(L" · контакт разомкнут",L" · contact open")));
         row(L"СС "+std::to_wstring(b.keyboard.pressed(shift))+L"   УС "+std::to_wstring(b.keyboard.pressed(control))+
             L"   РУС/ЛАТ "+std::to_wstring(b.keyboard.pressed(alphabet))+tr(L"   Последний GETC ",L"   Last GETC ")+
@@ -139,13 +140,18 @@ inline LRESULT CALLBACK boardProc(HWND w,UINT msg,WPARAM wp,LPARAM lp){
         }break;}
     case WM_TIMER:{
         // Observe the hardware matrix even when a program scans it without the Monitor.
-        static std::array<byte,8> rows{};static int modifiers=-1,oldLamp=-1;static unsigned rev=~0u;
-        bool changed=rev!=revision || oldLamp!=int(rus());rev=revision;oldLamp=rus();
+        static std::array<byte,8> rows{};static int modifiers=-1;static bool oldRussian=false;static unsigned rev=~0u;
+        const bool russian=layoutRus();
+        bool changed=rev!=revision || oldRussian!=russian;rev=revision;oldRussian=russian;
         if(computer){auto& k=computer->bus.keyboard;changed|=rows!=k.rows||modifiers!=k.modifiers;rows=k.rows;modifiers=k.modifiers;}
         if(after)for(auto& stamp:released)if(stamp && GetTickCount64()-stamp>=220){stamp=0;changed=true;}
         if(changed)InvalidateRect(w,nullptr,FALSE);return 0;}
-    case WM_SIZE:prepareHints(w,false);if(wp==SIZE_MINIMIZED){releasePointer(true);if(computer)router.unlatch(computer->bus.keyboard);}return 0;
-    case WM_EXITSIZEMOVE:saveBounds(w);return 0;
+    case WM_SIZE:
+        if(wp==SIZE_MINIMIZED){releasePointer(true);if(computer)router.unlatch(computer->bus.keyboard);}
+        else {prepareHints(w,false);InvalidateRect(w,nullptr,FALSE);}
+        return 0;
+    case WM_EXITSIZEMOVE:
+        saveBounds(w);UpdateWindow(w);return 0;
     case WM_DPICHANGED:locate(w,*reinterpret_cast<RECT*>(lp));return 0;
     case WM_DISPLAYCHANGE:{RECT r{};GetWindowRect(w,&r);if(!IsIconic(w))locate(w,r);return 0;}
     case WM_GETMINMAXINFO:{auto m=reinterpret_cast<MINMAXINFO*>(lp);m->ptMinTrackSize={px(w,680),px(w,302)};return 0;}

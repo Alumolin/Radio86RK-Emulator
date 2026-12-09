@@ -24,8 +24,8 @@ struct Machine {
     ClockCount instructions=0,cpuTicks=0,dmaTicks=0;
     bool knownGetc=false,knownLampScan=false;
     // During these four original ROM instructions PC3 is briefly blanked.
-    // The text layout uses the value about to be driven by the ROM. The
-    // indicator and electrical diagnostics always read the actual output.
+    // Input mapping and both alphabet indicators use the value the ROM will
+    // restore. Bus::rusLamp() still exposes the instantaneous pin to diagnostics.
     bool keyboardLayoutRus() const {
         if(knownLampScan && cpu.pc>=0xfe84 && cpu.pc<=0xfe8b && !cpu.halted)
             return (bus.memory.ram[bus.memory.kib==16?0x3606:0x7606]&1)!=0;
